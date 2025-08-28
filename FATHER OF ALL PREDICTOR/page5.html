@@ -1,0 +1,503 @@
+
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html>
+<head>
+    <title>Premium Predictions</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: #0a0a0a;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Inter', system-ui, sans-serif;
+            color: white;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 60px;
+            touch-action: pan-x pan-y;
+            overflow: hidden;
+        }
+
+        .header {
+            background: red;
+            padding: 1.5rem 3rem;
+            border-radius: 50px;
+            margin: 3rem 0 1rem 0;
+            box-shadow: 0 0 30px crimson;
+            text-align: center;
+            border: 2px solid #ff4d6d;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-shadow: 0 0 15px rgba(255,255,255,0.3);
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .rules-btn {
+            background: linear-gradient(135deg, #0066ff, #00ccff);
+            border: none;
+            padding: 0.1rem 0.3rem;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(0, 102, 255, 0.5);
+            align-self: flex-start;
+            margin-left: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rules-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 102, 255, 0.8);
+        }
+
+        .rules-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0) 45%,
+                rgba(255, 255, 255, 0.5) 48%,
+                rgba(255, 255, 255, 0) 52%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -50%; }
+            20% { left: 150%; }
+            100% { left: 150%; }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #111, #222);
+            width: 90%;
+            max-width: 400px;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 102, 255, 0.5);
+            border: 1px solid rgba(0, 102, 255, 0.3);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            max-height: 80vh;
+            overflow: hidden;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            color: #00ccff;
+            font-size: 1.8rem;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(0, 204, 255, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .modal-body {
+            color: #ddd;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .modal-body p {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .modal-body p span {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 0, 0, 0.3);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 0, 0, 0.7);
+            transform: rotate(90deg);
+        }
+
+        .prediction-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 2rem 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .neon-ring {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top: 3px solid #ff0055;
+            border-bottom: 3px solid #ff0055;
+            animation: spin 2s linear infinite;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+        }
+
+        .prediction-display {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 2;
+        }
+
+        .prediction-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
+            height: 60px;
+            margin: 10px 0;
+            transition: all 0.3s;
+        }
+
+        .prediction-status {
+            font-size: 1rem;
+            color: #00ff88;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .prediction-btn {
+            width: 80%;
+            max-width: 300px;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background: red;
+            color: white;
+            font-family: 'Inter', system-ui, sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 20px auto;
+            font-size: 1.1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .prediction-btn:active {
+            transform: scale(0.98);
+        }
+
+        .prediction-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            background: #ab0000;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: #0a0a0a;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .telegram-btn {
+            background: linear-gradient(135deg, #0088cc, #00c1ff);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 193, 255, 0.3);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .telegram-btn i:last-child {
+            color: #00ff88;
+            font-size: 0.9rem;
+        }
+
+        .copyright {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.6);
+            margin-top: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .main-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 70px;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="header">
+            <h1>👑 FATHER OF ALL PREDICTOR 👑</h1>
+        </div>
+
+        <button class="rules-btn" id="rulesBtn">
+            📜 RULES 📜
+        </button>
+
+        <div class="prediction-container">
+            <div class="neon-ring"></div>
+            <div class="prediction-display">
+                <div class="prediction-value" id="predictionValue">START</div>
+                <div class="prediction-status" id="predictionStatus">READY</div>
+            </div>
+        </div>
+
+        <button class="prediction-btn" id="predictBtn" onclick="startPrediction()">🔮 START 🔮</button>
+    </div>
+
+    <div class="footer">
+        <button class="telegram-btn">
+            <i class="fab fa-telegram"></i>
+            Telegram 👉 @Aviator_Prince2
+            <i class="fas fa-check-circle"></i>
+        </button>
+        <div class="copyright">🛜 SERVER STATUS : CONNECTED 🟢</div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModal">&times;</button>
+            <div class="modal-header">
+                <h2>🚨 RULES 🚨</h2>
+            </div>
+            <div class="modal-body">
+                <p><span>💰</span> Withdraw when balance reaches $500 or less to secure profits</p>
+                <p><span>⏭️</span> Skip some rounds to avoid account suspension</p>
+                <p><span>🎯</span> Stake $60 or less to prevent suspicious activity</p>
+                <p><span>📈</span> Always bet on 2x or higher odds</p>
+                <p><span>🔒</span> Never share your login credentials</p>
+                <p><span>✨</span> Trust in the predictor's wisdom</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let predictionCount = 0;
+        let isGenerating = false;
+        const sequence = ['4.17x', '1.11x', '11.06x', '10.28x', '1.03x', '1.11x', '1.05x', '2.06x', '3.00x', '1.00x', '1.21x', '1.42x', '1.64x', '2.14x', '2.79x'];
+
+        // Modal functionality
+        const rulesBtn = document.getElementById('rulesBtn');
+        const rulesModal = document.getElementById('rulesModal');
+        const closeModal = document.getElementById('closeModal');
+
+        rulesBtn.addEventListener('click', () => {
+            rulesModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeModal.addEventListener('click', () => {
+            rulesModal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        rulesModal.addEventListener('click', (e) => {
+            if (e.target === rulesModal) {
+                rulesModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        function generatePrediction() {
+            return (Math.floor(Math.random() * 901) / 100 + 1).toFixed(2) + 'x';
+        }
+
+        function startPrediction() {
+            if(isGenerating) return;
+            
+            const btn = document.getElementById('predictBtn');
+            const valueDisplay = document.getElementById('predictionValue');
+            const statusDisplay = document.getElementById('predictionStatus');
+            
+            btn.disabled = true;
+            btn.innerHTML = '🔮 NEXT PREDICTION 🔮';
+            isGenerating = true;
+            
+            statusDisplay.textContent = 'Wait For Signal...';
+            
+            let lastUpdate = 0;
+            const generateInterval = setInterval(() => {
+                const now = Date.now();
+                if(now - lastUpdate > 30) {
+                    valueDisplay.style.opacity = 0;
+                    setTimeout(() => {
+                        valueDisplay.textContent = (1 + Math.random() * 9).toFixed(2) + 'x';
+                        valueDisplay.style.opacity = 1;
+                    }, 20);
+                    lastUpdate = now;
+                }
+            }, 10);
+
+            setTimeout(() => {
+                clearInterval(generateInterval);
+                
+                valueDisplay.style.opacity = 0;
+                setTimeout(() => {
+                    let result;
+                    if (predictionCount < sequence.length) {
+                        result = sequence[predictionCount];
+                    } else {
+                        result = generatePrediction();
+                    }
+                    valueDisplay.textContent = result;
+                    predictionCount++;
+
+                    valueDisplay.style.opacity = 1;
+                    valueDisplay.classList.add('fade-in');
+                    statusDisplay.textContent = 'FLYING AWAY';
+                    
+                    btn.disabled = false;
+                    btn.innerHTML = '🔮 NEXT PREDICTION 🔮';
+                    isGenerating = false;
+
+                    setTimeout(() => {
+                        valueDisplay.classList.remove('fade-in');
+                    }, 500);
+                }, 50);
+            }, 2000); // Changed from 3000ms to 2000ms (3s to 2s)
+        }
+
+        // Prevent zooming and scrolling
+        document.addEventListener('touchmove', function(e) {
+            if (!e.target.classList.contains('modal-body')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+
+        // Disable double tap zoom
+        document.addEventListener('dblclick', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
